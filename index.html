@@ -1,687 +1,768 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#d4af37">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AutomoTorres">
-    <link id="pwaManifestLink" rel="manifest">
-    <link id="pwaIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070709'/%3E%3Cpath d='M32 6L52 14V31C52 44.5 43.4 53.6 32 58C20.6 53.6 12 44.5 12 31V14L32 6Z' fill='none' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M22 41L32 19L42 41H37L32 29L27 41H22Z' fill='%23f3d26e'/%3E%3C/svg%3E">
-    <title>AutomoTorres | Compra - Venta</title>
-    <style>
-        /* =====================================================================
-           PALETA NEGRO PROFUNDO Y DORADO METÁLICO - AUTOMOTORRES
-           ===================================================================== */
-        :root {
-            --bg-deep: #070709;
-            --bg-surface: #0e0e12;
-            --bg-card: #14141a;
-            --bg-input: #09090c;
-            --gold-bright: #f3d26e;
-            --gold-main: #d4af37;
-            --gold-dark: #9e7b1b;
-            --text-main: #f8f7f3;
-            --text-muted: #a7a49b;
-            --border-gold: rgba(212, 175, 55, 0.36);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --danger: #ef4444;
-            --wa-green: #16a34a;
-            --wa-green-hover: #22c55e;
-            --radius-xl: 18px;
-            --radius-lg: 14px;
-            --radius-md: 10px;
-            --radius-sm: 8px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-deep);
-            color: var(--text-main);
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.5;
-        }
-
-        .app-shell {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* =====================================================================
-           PESTAÑA FIJA IZQUIERDA Y MENÚ LATERAL DESPLEGABLE
-           ===================================================================== */
-        .left-tab-btn {
-            position: fixed;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 45;
-            background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold-main) 55%, var(--gold-dark) 100%);
-            color: var(--bg-deep);
-            border: 1px solid rgba(243, 210, 110, 0.7);
-            border-left: none;
-            border-radius: 0 14px 14px 0;
-            padding: 14px 9px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 4px 0 22px rgba(212, 175, 55, 0.25);
-            transition: padding 0.2s ease, filter 0.2s ease;
-        }
-
-        .left-tab-btn:hover {
-            padding-right: 13px;
-            filter: brightness(1.06);
-        }
-
-        .left-tab-label {
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-        }
-
-        .drawer-scrim {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.78);
-            z-index: 55;
-            display: none;
-        }
-
-        .drawer-scrim.open {
-            display: block;
-        }
-
-        .drawer-panel {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 312px;
-            max-width: 88vw;
-            background: var(--bg-surface);
-            border-right: 1px solid var(--border-gold);
-            z-index: 65;
-            transform: translateX(-100%);
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 10px 0 36px rgba(0, 0, 0, 0.8);
-        }
-
-        .drawer-panel.open {
-            transform: translateX(0);
-        }
-
-        .drawer-header {
-            padding: 18px;
-            border-bottom: 1px solid var(--border-gold);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .brand-mark {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .brand-title {
-            font-size: 19px;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.15;
-        }
-
-        .brand-title span {
-            color: var(--gold-main);
-        }
-
-        .brand-subtitle {
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--gold-bright);
-            margin-top: 2px;
-        }
-
-        .icon-close-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: var(--radius-sm);
-            background: var(--bg-card);
-            color: var(--text-muted);
-            border: 1px solid var(--border-subtle);
-            cursor: pointer;
-            font-size: 18px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .icon-close-btn:hover {
-            color: var(--gold-bright);
-            border-color: var(--border-gold);
-        }
-
-        .drawer-nav {
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            overflow-y: auto;
-        }
-
-        .drawer-section-label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--gold-main);
-            padding: 4px 8px;
-        }
-
-        .drawer-item-btn {
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            border: 1px solid transparent;
-            border-radius: var(--radius-md);
-            padding: 11px 13px;
-            color: var(--text-main);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: background 0.16s ease, border-color 0.16s ease;
-        }
-
-        .drawer-item-btn:hover {
-            background: var(--bg-card);
-            border-color: var(--border-subtle);
-        }
-
-        .drawer-item-btn.active {
-            background: rgba(212, 175, 55, 0.14);
-            border-color: var(--border-gold);
-            color: var(--gold-bright);
-        }
-
-        .drawer-item-icon {
-            width: 22px;
-            text-align: center;
-            font-size: 16px;
-            color: var(--gold-main);
-            flex-shrink: 0;
-        }
-
-        .drawer-item-title {
-            display: block;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .drawer-item-desc {
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .drawer-footer {
-            padding: 14px;
-            border-top: 1px solid var(--border-gold);
-            background: var(--bg-input);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .owner-toggle-card {
-            width: 100%;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius-md);
-            padding: 10px 12px;
-            color: var(--text-main);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .owner-badge {
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 999px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .owner-badge.locked {
-            background: #22222a;
-            color: var(--text-muted);
-        }
-
-        .owner-badge.active {
-            background: rgba(212, 175, 55, 0.22);
-            color: var(--gold-bright);
-            border: 1px solid var(--border-gold);
-        }
-
-        .drawer-wa-box {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 10px 12px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .drawer-wa-box strong {
-            display: block;
-            color: var(--gold-bright);
-            margin-bottom: 2px;
-        }
-
-        /* =====================================================================
-           ENCABEZADO SUPERIOR
-           ===================================================================== */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 35;
-            background: rgba(7, 7, 9, 0.94);
-            border-bottom: 1px solid var(--border-gold);
-        }
-
-        .topbar-inner {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 12px 16px 12px 46px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .topbar-menu-btn {
-            background: var(--bg-card);
-            color: var(--gold-bright);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius-sm);
-            padding: 7px 11px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .current-view-chip {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--gold-bright);
-            background: var(--bg-card);
-            border: 1px solid var(--border-gold);
-            padding: 6px 12px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .chip-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--gold-main);
-        }
-
-        /* =====================================================================
-           BOTONES
-           ===================================================================== */
-        .btn-gold {
-            background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-main) 55%, var(--gold-dark) 100%);
-            color: var(--bg-deep);
-            border: none;
-            border-radius: var(--radius-md);
-            padding: 10px 16px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: filter 0.16s ease;
-        }
-
-        .btn-gold:hover {
-            filter: brightness(1.07);
-        }
-
-        .btn-dark {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            transition: border-color 0.16s ease, background 0.16s ease;
-        }
-
-        .btn-dark:hover {
-            border-color: var(--border-gold);
-            background: #1d1d26;
-        }
-
-        .btn-wa {
-            background: var(--wa-green);
-            color: #ffffff;
-            border: none;
-            border-radius: var(--radius-md);
-            padding: 11px 16px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.16s ease;
-        }
-
-        .btn-wa:hover {
-            background: var(--wa-green-hover);
-        }
-
-        .btn-delete-soft {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            border-radius: var(--radius-md);
-            padding: 9px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn-delete-soft:hover {
-            background: var(--danger);
-            color: #ffffff;
-        }
-
-        .btn-delete-solid {
-            background: var(--danger);
-            color: #ffffff;
-            border: none;
-            border-radius: var(--radius-md);
-            padding: 10px 16px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            flex: 1;
-        }
-
-        /* =====================================================================
-           CONTENIDO PRINCIPAL Y SECCIONES
-           ===================================================================== */
-        .main-content {
-            flex: 1;
-            width: 100%;
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 24px 16px 40px 46px;
-        }
-
-        .section-view {
-            display: none;
-        }
-
-        .section-view.active {
-            display: block;
-        }
-
-        .hero-box {
-            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-surface) 100%);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius-xl);
-            padding: 22px;
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .hero-kicker {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--gold-main);
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .hero-title {
-            font-size: 26px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .hero-subtitle {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .stock-counter {
-            background: var(--bg-input);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius-md);
-            padding: 10px 14px;
-            font-size: 13px;
-            color: var(--text-main);
-        }
-
-        .stock-counter strong {
-            color: var(--gold-bright);
-        }
-
-        .filters-bar {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 14px;
-            margin-bottom: 22px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .filter-search-span {
-            grid-column: span 2;
-        }
-
-        .input-control, .select-control {
-            width: 100%;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 10px 13px;
-            color: var(--text-main);
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.16s ease;
-        }
-
-        .input-control:focus, .select-control:focus {
-            border-color: var(--gold-main);
-        }
-
-        .input-control::placeholder {
-            color: #6f6d66;
-        }
-
-        .vehicles-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .vehicle-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            cursor: pointer;
-            transition: border-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .vehicle-card:hover {
-            border-color: var(--border-gold);
-            transform: translateY(-2px);
-        }
-
-        .vehicle-photo-wrap {
-            position: relative;
-            height: 198px;
-            background: var(--bg-deep);
-            border-bottom: 1px solid var(--border-subtle);
-            overflow: hidden;
-        }
-
-        .vehicle-photo-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .badge-year {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(7, 7, 9, 0.9);
-            color: var(--gold-bright);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius-sm);
-            padding: 3px 9px;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .badge-status {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            border-radius: var(--radius-sm);
-            padding: 3px 9px;
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .badge-status.venta {
-            background: rgba(7, 7, 9, 0.88);
-            color: var(--gold-bright);
-            border: 1px solid var(--border-gold);
-        }
-
-        .badge-status.consignacion {
-            background: var(--gold-main);
-            color: var(--bg-deep);
-        }
-
-        .badge-photo-count {
-            position: absolute;
-            bottom: 10px;
-            right: 10px;
-            background: rgba(7, 7, 9, 0.88);
-            color: var(--gold-bright);
-            border: 1px solid var(--border-gold);
-            border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .vehicle-body {
-            padding: 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .vehicle-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .vehicle-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 7px;
-            margin-top: 6px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .color-swatch {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            display: inline-block;
-       
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#d4af37" />
+  <title>AutomoTorres | Compra - Venta</title>
+  <link id="pwaManifest" rel="manifest" />
+  <link id="pwaIcon" rel="icon" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0f0f13;
+      --card: #15151b;
+      --input: #0b0b0e;
+      --gold: #d4af37;
+      --gold-bright: #f5d76e;
+      --text: #f8f7f3;
+      --muted: #a6a295;
+      --border: rgba(212, 175, 55, 0.28);
+      --danger: #ef4444;
+      --wa: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(10, 10, 13, 0.95);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      background: var(--card);
+      color: var(--gold-bright);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .brand-title span { color: var(--gold); }
+    .brand-sub { font-size: 11px; color: var(--gold-bright); letter-spacing: 0.6px; font-weight: 600; }
+    .pub-top-btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #09090b;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: block; }
+    aside {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 60;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: left 0.22s ease;
+    }
+    aside.open { left: 0; }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--border);
+      color: var(--gold-bright);
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 22px; font-weight: 800; color: var(--gold-bright); }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    input, select, textarea {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .filters input, .filters select { width: auto; min-width: 150px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-media {
+      position: relative;
+      height: 175px;
+      background: #0b0b0e;
+      cursor: pointer;
+    }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(7, 7, 9, 0.88);
+      color: var(--gold-bright);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price { font-size: 18px; font-weight: 800; color: var(--gold-bright); }
+    .meta { font-size: 13px; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #09090b; }
+    .btn-dark { background: #1f1f27; color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 680px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 13px; color: var(--gold-bright); font-weight: 600; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .thumb { position: relative; width: 72px; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-hero { width: 100%; height: 230px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #09090c; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sidebar">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <strong style="color:var(--gold-bright);">AutomoTorres</strong>
+      <button id="closeDrawer" class="btn btn-dark" style="padding:5px 10px;">✕</button>
+    </div>
+    <button class="nav-item active" data-section="comprar">🚗 Comprar</button>
+    <button class="nav-item" data-section="motos">🏍️ Motos</button>
+    <button class="nav-item" data-section="consignacion">🤝 Consignación</button>
+    <button class="nav-item" data-section="publicar">➕ Publicar Auto</button>
+    <button class="nav-item" data-section="financiacion">💳 Financiación</button>
+    <button class="nav-item" data-section="dueno">🔐 Modo Dueño</button>
+  </aside>
+
+  <header>
+    <div class="header-left">
+      <button id="openDrawer" class="menu-btn">☰ Menú</button>
+      <div class="brand" id="brandHome">
+        <svg width="36" height="40" viewBox="0 0 36 40" fill="none">
+          <path d="M18 2L33 9V21C33 30 26.5 35.5 18 38C9.5 35.5 3 30 3 21V9L18 2Z" fill="#121216" stroke="#d4af37" stroke-width="2.4"/>
+          <path d="M18 10L25 27H21.2L19.6 23H16.4L14.8 27H11L18 10ZM17.4 19.8H18.6L18 16.5L17.4 19.8Z" fill="#f5d76e"/>
+        </svg>
+        <div>
+          <div class="brand-title">Automo<span>Torres</span></div>
+          <div class="brand-sub">Compra - Venta</div>
+        </div>
+      </div>
+    </div>
+    <button id="topPublishBtn" class="pub-top-btn">+ Publicar Auto</button>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="detailModal" class="modal-bg">
+    <div class="modal-box" id="detailModalContent"></div>
+  </div>
+
+  <footer>
+    <strong>AutomoTorres</strong> — Compra - Venta · San Nicolás 5358, Villa Domínico · WhatsApp: +54 9 341 597-5297
+  </footer>
+
+  <script>
+    const WA_NUMBER = "5493415975297";
+    const OWNER_PIN = "2026";
+    const STORAGE_KEY = "automotorres_items_v1";
+
+    function makeVehicleSvg(title, year, color, kind) {
+      const cMap = {
+        gris: "#8b929e", plata: "#b8c0cc", negro: "#27272d", blanco: "#e8eaed",
+        rojo: "#b91c1c", azul: "#1d4ed8", verde: "#15803d", dorado: "#ca8a04", marron: "#78350f"
+      };
+      const low = (color || "").toLowerCase();
+      let fill = "#9ca3af";
+      for (const k in cMap) if (low.includes(k)) fill = cMap[k];
+      const svg = kind === "moto"
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#101015"/><circle cx="170" cy="245" r="54" fill="none" stroke="#d4af37" stroke-width="10"/><circle cx="470" cy="245" r="54" fill="none" stroke="#d4af37" stroke-width="10"/><path d="M170 245 L265 170 L395 170 L470 245 M265 170 L235 122 L285 115 M380 170 L425 112 L465 112" fill="none" stroke="${fill}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="48" fill="#f5d76e" font-size="24" font-family="Arial,sans-serif" font-weight="bold">${year} · ${color || "Vehículo"}</text><text x="32" y="330" fill="#ffffff" font-size="26" font-family="Arial,sans-serif" font-weight="bold">${title}</text></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#101015"/><path d="M115 235 L145 172 L235 128 L395 128 L475 176 L530 192 L530 235 Z" fill="${fill}" stroke="#d4af37" stroke-width="3"/><path d="M242 138 L385 138 L442 172 L212 172 Z" fill="#181820"/><circle cx="195" cy="238" r="42" fill="#09090c" stroke="#d4af37" stroke-width="8"/><circle cx="455" cy="238" r="42" fill="#09090c" stroke="#d4af37" stroke-width="8"/><text x="32" y="48" fill="#f5d76e" font-size="24" font-family="Arial,sans-serif" font-weight="bold">${year} · ${color || "Vehículo"}</text><text x="32" y="330" fill="#ffffff" font-size="26" font-family="Arial,sans-serif" font-weight="bold">${title}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_ITEMS = [
+      { id: "1", kind: "auto", mode: "venta", model: "Toyota Corolla XEi", year: 2020, color: "Gris Plata", price: 18500, currency: "USD", details: "Excelente estado general, service al día, cubiertas en muy buen estado, listo para transferir.", photos: [] },
+      { id: "2", kind: "auto", mode: "venta", model: "Volkswagen Gol Trend", year: 2018, color: "Blanco", price: 11200, currency: "USD", details: "Muy cuidada unidad de uso particular, aire acondicionado, dirección y cierre centralizado.", photos: [] },
+      { id: "3", kind: "auto", mode: "consignacion", model: "Peugeot 208 Allure", year: 2021, color: "Rojo", price: 15400, currency: "USD", details: "En consignación en AutomoTorres, documentación al día, interior impecable.", photos: [] },
+      { id: "4", kind: "moto", mode: "venta", model: "Honda CB190R", year: 2022, color: "Negro", price: 3200, currency: "USD", details: "Ágil, económica y lista para rodar, papeles al día.", photos: [] }
+    ];
+
+    let items = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_ITEMS.slice();
+    })();
+
+    let currentSection = "comprar";
+    let isOwner = false;
+    let draftPhotos = [];
+    let aiGeneratedDraft = null;
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        try {
+          const lite = items.map(it => ({ ...it, photos: [] }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
+        } catch (err) {}
+      }
+    }
+
+    function getItemPhotos(item) {
+      if (Array.isArray(item.photos) && item.photos.length) return item.photos;
+      return [makeVehicleSvg(item.model, item.year, item.color, item.kind)];
+    }
+
+    function waLink(text) {
+      return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    }
+
+    function setSection(sec) {
+      currentSection = sec;
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === sec);
+      });
+      closeDrawer();
+      render();
+    }
+
+    function openDrawer() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    document.getElementById("openDrawer").onclick = openDrawer;
+    document.getElementById("closeDrawer").onclick = closeDrawer;
+    document.getElementById("drawerBackdrop").onclick = closeDrawer;
+    document.getElementById("brandHome").onclick = () => setSection("comprar");
+    document.getElementById("topPublishBtn").onclick = () => setSection("publicar");
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.onclick = () => setSection(btn.dataset.section);
+    });
+
+    function openDetail(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      const photos = getItemPhotos(item);
+      const modal = document.getElementById("detailModal");
+      const box = document.getElementById("detailModalContent");
+      const msg = `Hola AutomoTorres, me interesa el ${item.model} (${item.year}, ${item.color}) publicado en ${item.currency} ${Number(item.price).toLocaleString()}.`;
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:var(--gold-bright);font-size:18px;">${item.model}</strong>
+          <button id="closeDetailBtn" class="btn btn-dark" style="padding:6px 10px;">✕</button>
+        </div>
+        <img id="modalMainImg" class="modal-hero" src="${photos[0]}" alt="${item.model}" />
+        ${photos.length > 1 ? `<div class="thumbs" style="margin-bottom:12px;">${photos.map((p, i) => `<div class="thumb"><img src="${p}" data-idx="${i}" class="modal-thumb" style="cursor:pointer;" /></div>`).join("")}</div>` : ""}
+        <div class="price" style="margin-bottom:8px;">${item.currency} ${Number(item.price).toLocaleString()}</div>
+        <p class="meta" style="margin-bottom:10px;">Año: <strong>${item.year}</strong> · Color: <strong>${item.color}</strong> · Modalidad: <strong>${item.mode}</strong></p>
+        <p style="margin-bottom:16px;">${item.details}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(msg)}">Consultar por WhatsApp</a>
+          ${isOwner ? `<button id="deleteFromModalBtn" class="btn btn-danger">Eliminar publicación</button>` : ""}
+        </div>
+      `;
+      modal.classList.add("open");
+      document.getElementById("closeDetailBtn").onclick = () => modal.classList.remove("open");
+      modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+      document.querySelectorAll(".modal-thumb").forEach(th => {
+        th.onclick = () => {
+          document.getElementById("modalMainImg").src = photos[Number(th.dataset.idx)];
+        };
+      });
+      const delBtn = document.getElementById("deleteFromModalBtn");
+      if (delBtn) {
+        delBtn.onclick = () => {
+          items = items.filter(x => x.id !== id);
+          saveItems();
+          modal.classList.remove("open");
+          render();
+        };
+      }
+    }
+
+    function renderVehicleCards(list) {
+      if (!list.length) {
+        return `<div class="panel"><p class="meta">No hay vehículos cargados en esta sección por el momento.</p></div>`;
+      }
+      return `<div class="grid">${list.map(item => {
+        const photos = getItemPhotos(item);
+        const msg = `Hola AutomoTorres, consulto por ${item.model} (${item.year}, ${item.color}) a ${item.currency} ${Number(item.price).toLocaleString()}.`;
+        return `
+          <article class="card">
+            <div class="card-media" data-detail="${item.id}">
+              <img src="${photos[0]}" alt="${item.model}" />
+              <span class="badge">${item.mode === "consignacion" ? "Consignación" : (item.kind === "moto" ? "Moto" : "En venta")}</span>
+            </div>
+            <div class="card-body">
+              <h3 style="font-size:16px;">${item.model}</h3>
+              <div class="price">${item.currency} ${Number(item.price).toLocaleString()}</div>
+              <div class="meta">Año ${item.year} · Color ${item.color}</div>
+              <p class="meta">${item.details}</p>
+              <div class="card-actions">
+                <button class="btn btn-dark" data-detail="${item.id}">Ver detalle</button>
+                <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(msg)}">WhatsApp</a>
+                ${isOwner ? `<button class="btn btn-danger" data-del="${item.id}">Eliminar</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll("[data-detail]").forEach(el => {
+        el.onclick = () => openDetail(el.dataset.detail);
+      });
+      document.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          items = items.filter(x => x.id !== btn.dataset.del);
+          saveItems();
+          render();
+        };
+      });
+    }
+
+    function buildSmartDraft(base) {
+      const kind = base.kind || "auto";
+      const model = (base.model || "Vehículo Seleccionado").trim();
+      const year = Number(base.year) || new Date().getFullYear();
+      const color = (base.color || "A consultar").trim();
+      const price = Number(base.price) || 10000;
+      const currency = base.currency || "USD";
+      const note = (base.note || "").trim();
+      const typeLabel = kind === "moto" ? "Moto" : "Auto";
+      const headline = `${model} ${year} · Color ${color} (${currency} ${price.toLocaleString()})`;
+      const highlights = [
+        `• Categoría: ${typeLabel} · Modelo: ${model}`,
+        `• Año: ${year} · Color: ${color}`,
+        `• Valor de referencia: ${currency} ${price.toLocaleString()}`,
+        "• Documentación lista para transferencia y atención directa en AutomoTorres"
+      ];
+      const description = `${headline}. Excelente presentación y listo para ver. ${highlights.join(" ")}${note ? " Detalles adicionales: " + note + "." : ""}`;
+      return { kind, mode: "venta", model, year, color, price, currency, details: description };
+    }
+
+    function handlePhotoFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            draftPhotos.push(reader.result);
+            render();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+
+      if (currentSection === "comprar" || currentSection === "motos") {
+        const isMotos = currentSection === "motos";
+        const baseList = items.filter(x => isMotos ? x.kind === "moto" : (x.kind !== "moto" && x.mode === "venta"));
+        app.innerHTML = `
+          <div class="section-head">
+            <h1 class="section-title">${isMotos ? "Motos disponibles" : "Autos en venta"}</h1>
+          </div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Buscar modelo o color..." />
+            <input id="yearInput" type="number" placeholder="Año mínimo" style="width:140px;" />
+            <select id="sortSelect">
+              <option value="default">Ordenar</option>
+              <option value="asc">Menor precio</option>
+              <option value="desc">Mayor precio</option>
+            </select>
+          </div>
+          <div id="cardsContainer"></div>
+        `;
+        const updateList = () => {
+          const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+          const minY = Number(document.getElementById("yearInput").value || 0);
+          const sort = document.getElementById("sortSelect").value;
+          let filtered = baseList.filter(x => {
+            const matchQ = !q || `${x.model} ${x.color} ${x.year}`.toLowerCase().includes(q);
+            const matchY = !minY || Number(x.year) >= minY;
+            return matchQ && matchY;
+          });
+          if (sort === "asc") filtered.sort((a, b) => Number(a.price) - Number(b.price));
+          if (sort === "desc") filtered.sort((a, b) => Number(b.price) - Number(a.price));
+          document.getElementById("cardsContainer").innerHTML = renderVehicleCards(filtered);
+          bindCardEvents();
+        };
+        updateList();
+        document.getElementById("searchInput").oninput = updateList;
+        document.getElementById("yearInput").oninput = updateList;
+        document.getElementById("sortSelect").onchange = updateList;
+        return;
+      }
+
+      if (currentSection === "consignacion") {
+        const consList = items.filter(x => x.mode === "consignacion");
+        app.innerHTML = `
+          <div class="section-head"><h1 class="section-title">Consignación</h1></div>
+          <div class="panel" style="margin-bottom:20px;">
+            <p style="margin-bottom:12px;">Dejá tu vehículo en consignación en <strong>AutomoTorres</strong> y nos encargamos de mostrarlo, negociarlo y coordinar la operación.</p>
+            <div class="form-grid">
+              <div class="field"><label>Vehículo (modelo y año)</label><input id="consModel" placeholder="Ej: Ford Focus 2017" /></div>
+              <div class="field"><label>Color</label><input id="consColor" placeholder="Ej: Gris" /></div>
+              <div class="field"><label>Precio pretendido</label><input id="consPrice" placeholder="Ej: USD 12.000" /></div>
+              <div class="field"><label>Tu nombre y teléfono</label><input id="consContact" placeholder="Nombre y teléfono" /></div>
+            </div>
+            <button id="sendConsBtn" class="btn btn-wa">Enviar propuesta por WhatsApp</button>
+          </div>
+          <h2 class="section-title" style="font-size:18px;margin-bottom:14px;">Vehículos en consignación</h2>
+          ${renderVehicleCards(consList)}
+        `;
+        bindCardEvents();
+        document.getElementById("sendConsBtn").onclick = () => {
+          const m = document.getElementById("consModel").value.trim();
+          const c = document.getElementById("consColor").value.trim();
+          const p = document.getElementById("consPrice").value.trim();
+          const ct = document.getElementById("consContact").value.trim();
+          const txt = `Hola AutomoTorres, quiero consultar por consignación: Vehículo: ${m || "-"}, Color: ${c || "-"}, Pretendido: ${p || "-"}, Contacto: ${ct || "-"}.`;
+          window.open(waLink(txt), "_blank", "noopener");
+        };
+        return;
+      }
+
+      if (currentSection === "financiacion") {
+        app.innerHTML = `
+          <div class="section-head"><h1 class="section-title">Financiación</h1></div>
+          <div class="panel">
+            <p style="margin-bottom:14px;" class="meta">Completá tus datos para consultar disponibilidad de crédito y recibir atención personalizada por WhatsApp.</p>
+            <div class="form-grid">
+              <div class="field"><label>Nombres *</label><input id="finNombres" required placeholder="Tus nombres" /></div>
+              <div class="field"><label>Apellido *</label><input id="finApellido" required placeholder="Tu apellido" /></div>
+              <div class="field"><label>DNI *</label><input id="finDni" required placeholder="Número de DNI" /></div>
+              <div class="field"><label>Número de teléfono *</label><input id="finTel" required placeholder="Ej: 341..." /></div>
+            </div>
+            <div class="field"><label>Email (opcional)</label><input id="finEmail" type="email" placeholder="correo@ejemplo.com" /></div>
+            <div class="field">
+              <label>Vehículo de interés (opcional)</label>
+              <select id="finVehicle">
+                <option value="">A definir / General</option>
+                ${items.map(it => `<option value="${it.model} (${it.year})">${it.model} (${it.year}) — ${it.currency} ${Number(it.price).toLocaleString()}</option>`).join("")}
+              </select>
+            </div>
+            <button id="sendFinBtn" class="btn btn-wa">Enviar consulta por WhatsApp</button>
+          </div>
+        `;
+        document.getElementById("sendFinBtn").onclick = () => {
+          const nombres = document.getElementById("finNombres").value.trim();
+          const apellido = document.getElementById("finApellido").value.trim();
+          const dni = document.getElementById("finDni").value.trim();
+          const tel = document.getElementById("finTel").value.trim();
+          const email = document.getElementById("finEmail").value.trim();
+          const veh = document.getElementById("finVehicle").value;
+          if (!nombres || !apellido || !dni || !tel) {
+            alert("Completá Nombres, Apellido, DNI y Número de teléfono.");
+            return;
+          }
+          const msg = `Hola AutomoTorres, solicito consulta de financiación:\n• Nombres: ${nombres}\n• Apellido: ${apellido}\n• DNI: ${dni}\n• Teléfono: ${tel}\n• Email: ${email || "No informado"}\n• Vehículo: ${veh || "A definir"}`;
+          window.open(waLink(msg), "_blank", "noopener");
+        };
+        return;
+      }
+
+      if (currentSection === "publicar" || currentSection === "dueno") {
+        if (!isOwner) {
+          app.innerHTML = `
+            <div class="section-head"><h1 class="section-title">Modo Dueño</h1></div>
+            <div class="panel">
+              <p style="margin-bottom:12px;">Ingresá tu clave de acceso para publicar, generar publicaciones con IA o eliminar vehículos.</p>
+              <div class="field"><label>Clave de acceso</label><input id="pinInput" type="password" placeholder="Ingresá tu clave" /></div>
+              <button id="unlockBtn" class="btn btn-gold">Ingresar</button>
+            </div>
+          `;
+          document.getElementById("unlockBtn").onclick = () => {
+            const val = document.getElementById("pinInput").value.trim();
+            if (val === OWNER_PIN) {
+              isOwner = true;
+              render();
+            } else {
+              alert("Clave incorrecta.");
+            }
+          };
+          return;
+        }
+
+        app.innerHTML = `
+          <div class="section-head">
+            <h1 class="section-title">Modo Dueño — Publicación asistida por IA</h1>
+            <button id="lockOwnerBtn" class="btn btn-dark">Cerrar Modo Dueño</button>
+          </div>
+          <div class="panel" style="margin-bottom:20px;">
+            <h2 style="font-size:17px;color:var(--gold-bright);margin-bottom:10px;">Generar publicación con IA</h2>
+            <p class="meta" style="margin-bottom:12px;">Cargá los datos mínimos y fotos, o escribí qué querés publicar y generá el texto llamativo al instante.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label>Tipo</label>
+                <select id="aiKind">
+                  <option value="auto">Auto</option>
+                  <option value="moto">Moto</option>
+                </select>
+              </div>
+              <div class="field"><label>Modelo</label><input id="aiModel" placeholder="Ej: Peugeot 208 Feline" /></div>
+              <div class="field"><label>Año</label><input id="aiYear" type="number" placeholder="Ej: 2021" /></div>
+              <div class="field"><label>Color</label><input id="aiColor" placeholder="Ej: Gris" /></div>
+              <div class="field"><label>Precio</label><input id="aiPrice" type="number" placeholder="Ej: 14500" /></div>
+              <div class="field">
+                <label>Moneda</label>
+                <select id="aiCurrency">
+                  <option value="USD">USD</option>
+                  <option value="ARS">ARS</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Idea rápida o detalles extras</label>
+              <textarea id="aiNote" rows="2" placeholder="Ej: Publicar un Corolla 2019 gris con service hecho y cubiertas nuevas"></textarea>
+            </div>
+            <div class="field">
+              <label>Fotos del vehículo</label>
+              <input id="aiPhotosInput" type="file" accept="image/*" multiple />
+              <div class="thumbs" id="draftThumbs">
+                ${draftPhotos.map((src, idx) => `<div class="thumb"><img src="${src}" /><button type="button" data-rm-photo="${idx}">✕</button></div>`).join("")}
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+              <button id="genAiBtn" type="button" class="btn btn-gold">Generar publicación con IA</button>
+              <button id="publishAiBtn" type="button" class="btn btn-wa">Publicar ahora</button>
+            </div>
+            ${aiGeneratedDraft ? `
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div class="field"><label>Título generado</label><input id="editModel" value="${aiGeneratedDraft.model}" /></div>
+                <div class="field"><label>Descripción y características generadas</label><textarea id="editDetails" rows="4">${aiGeneratedDraft.details}</textarea></div>
+                <button id="saveEditedAiBtn" type="button" class="btn btn-gold">Guardar y publicar edición</button>
+              </div>
+            ` : ""}
+          </div>
+          <h2 class="section-title" style="font-size:18px;margin-bottom:12px;">Publicaciones activas</h2>
+          ${renderVehicleCards(items)}
+        `;
+
+        bindCardEvents();
+        document.getElementById("lockOwnerBtn").onclick = () => {
+          isOwner = false;
+          aiGeneratedDraft = null;
+          render();
+        };
+        document.getElementById("aiPhotosInput").onchange = (e) => handlePhotoFiles(e.target.files);
+        document.querySelectorAll("[data-rm-photo]").forEach(btn => {
+          btn.onclick = () => {
+            draftPhotos.splice(Number(btn.dataset.rmPhoto), 1);
+            render();
+          };
+        });
+
+        const collectFormDraft = () => buildSmartDraft({
+          kind: document.getElementById("aiKind").value,
+          model: document.getElementById("aiModel").value,
+          year: document.getElementById("aiYear").value,
+          color: document.getElementById("aiColor").value,
+          price: document.getElementById("aiPrice").value,
+          currency: document.getElementById("aiCurrency").value,
+          note: document.getElementById("aiNote").value
+        });
+
+        document.getElementById("genAiBtn").onclick = () => {
+          aiGeneratedDraft = collectFormDraft();
+          render();
+        };
+
+        const publishDraft = (draftObj) => {
+          if (!draftObj.model) {
+            alert("Indicá al menos el modelo del vehículo.");
+            return;
+          }
+          const newItem = {
+            id: String(Date.now()),
+            kind: draftObj.kind,
+            mode: "venta",
+            model: draftObj.model,
+            year: draftObj.year,
+            color: draftObj.color,
+            price: draftObj.price,
+            currency: draftObj.currency,
+            details: draftObj.details,
+            photos: draftPhotos.slice()
+          };
+          items.unshift(newItem);
+          draftPhotos = [];
+          aiGeneratedDraft = null;
+          saveItems();
+          setSection(newItem.kind === "moto" ? "motos" : "comprar");
+        };
+
+        document.getElementById("publishAiBtn").onclick = () => {
+          publishDraft(aiGeneratedDraft || collectFormDraft());
+        };
+
+        const saveEditedBtn = document.getElementById("saveEditedAiBtn");
+        if (saveEditedBtn) {
+          saveEditedBtn.onclick = () => {
+            const base = aiGeneratedDraft || collectFormDraft();
+            publishDraft({
+              ...base,
+              model: document.getElementById("editModel").value.trim() || base.model,
+              details: document.getElementById("editDetails").value.trim() || base.details
+            });
+          };
+        }
+      }
+    }
+
+    (function initPwa() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#070709"/><path d="M96 24L154 52V104C154 139 129 162 96 172C63 162 38 139 38 104V52L96 24Z" fill="none" stroke="#d4af37" stroke-width="10"/><text x="96" y="118" text-anchor="middle" fill="#f5d76e" font-size="64" font-family="Arial,sans-serif" font-weight="bold">AT</text></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+      document.getElementById("pwaIcon").href = iconUrl;
+      const manifest = {
+        name: "AutomoTorres",
+        short_name: "AutomoTorres",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#070709",
+        theme_color: "#d4af37",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwaManifest").href = URL.createObjectURL(blob);
+    })();
+
+    render();
+  </script>
+</body>
+</html>
